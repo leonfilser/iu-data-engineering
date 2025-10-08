@@ -8,7 +8,6 @@ networks:
   mongo-net:
     name: mongo-net
     driver: bridge
-    # attachable: true
 
 services:
   mongodb:
@@ -25,4 +24,4 @@ services:
       # - mongodb_data:/data/db # uncomment to persist data on host machine
     environment:
       - MONGO_INITDB_ROOT_USERNAME=root
-      - MONGO_INITDB_ROOT_PASSWORD=changeme
+      - MONGO_INITDB_ROOT_PASSWORD=changeme # change in production!

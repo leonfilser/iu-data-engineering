@@ -1,1 +1,0 @@
-docker build -t ingest-data:latest .

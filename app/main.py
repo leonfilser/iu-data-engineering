@@ -8,33 +8,52 @@ from pymongo.collection import Collection
 
 # https://gist.github.com/jxub/f722e0856ed461bf711684b0960c8458
 
-# Constants
+# MongoDB connection parameters from environment variables
+MONGO_HOST = os.getenv("MONGO_HOST")
+MONGO_USER = os.getenv("MONGO_USER")
+MONGO_PASS = os.getenv("MONGO_PASS")
+MONGO_PORT = os.getenv("MONGO_PORT")
+MONGO_DB = os.getenv("MONGO_DB")
+
+# Dataset paths (inside the Docker container)
 STATIONS_CSV = Path("/app/dataset/stations.csv")
 MEASUREMENTS_DIR = Path("/app/dataset/measurements/")
-MONGO_URI = "mongodb://root:changeme@mongodb:27017"
-DB_NAME = "air-quality"
+
+# Construct MongoDB URI string from environment variables
+MONGO_URI = f"mongodb://{MONGO_USER}:{MONGO_PASS}@{MONGO_HOST}:{MONGO_PORT}"
 
 def mongoimport(filepath: Path, collection: Collection):
+    print(f"Importing file: {filepath.name}")
     chunk_iterator = pd.read_csv(filepath, chunksize=10_000)
     for i, df_chunk in enumerate(chunk_iterator):
         payload = df_chunk.to_dict(orient='records')
         collection.insert_many(payload)
+        total_records = total_records + len(payload)
+        print(f"  Imported chunk {i + 1} with {len(payload)} records.")
+    print(f"Finished importing {total_records} records from {filepath.name}.")
 
 def main():
+    print("Starting MongoDB import process...")
     with MongoClient(MONGO_URI) as client:
-        db = client[DB_NAME]
+        db = client[MONGO_DB]
 
-        # --- Import stations ---
+        # --- 1. Import stations ---
+        print("=== Step 1: Importing stations ===")
         stations_coll = db["stations"]
+        print("Creating index on 'station_id'...")
         stations_coll.create_index([("station_id", ASCENDING)], name="station_id_idx")
         mongoimport(STATIONS_CSV, stations_coll)
 
-        # --- Import measurements ---
+        # --- 2. Import measurements ---
+        print("=== Step 2: Importing measurements ===")
         measurements_coll = db["measurements"]
+        print("Creating index on 'station_id'...")
         measurements_coll.create_index([("station_id", ASCENDING)], name="station_id_idx")
         measurement_files = list(MEASUREMENTS_DIR.glob("*.csv"))
         for filepath in measurement_files:
             mongoimport(filepath, measurements_coll)
+
+    print("MongoDB import process completed.")
 
 if __name__ == "__main__":
     main()

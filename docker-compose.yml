@@ -1,44 +1,28 @@
-networks:
-  mongo:
-    driver: bridge
-
-services:
 # https://www.mongodb.com/docs/v7.0/tutorial/install-mongodb-community-with-docker/ --> general instructions
 # https://www.mongodb.com/resources/products/compatibilities/docker --> environment variables
+
+# starts mongodb community server in a docker container with default settings
+# configured for testing; for production use, add volume for persistence
+
+networks:
+  mongo-net:
+    name: mongo-net
+    driver: bridge
+    # attachable: true
+
+services:
   mongodb:
-    image: mongodb/mongodb-community-server:8.0.14-ubuntu2204 #latest version; fixed instead of latest tag for reproducibility
+    image: mongodb/mongodb-community-server:8.0.14-ubuntu2204 # fixed value instead of :latest for reproducibility
     container_name: mongodb
-    hostname: mongodb
     restart: unless-stopped
     networks:
-      - mongo
+      - mongo-net
     ports:
-      - 27017:27017
+      - 27017:27017 # expose default port to connect via MongoDB Compass
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - /etc/timezone:/etc/timezone:ro
-      # - ./initdb:/docker-entrypoint-initdb.d:ro # initialization script (seed script)
-      # no persistence for now; should be added for production use
-      # - mongodb_data:/data/db
+      # - mongodb_data:/data/db # uncomment to persist data on host machine
     environment:
       - MONGO_INITDB_ROOT_USERNAME=root
       - MONGO_INITDB_ROOT_PASSWORD=changeme
-
-  # mongo-express:
-  #   image: mongo-express:latest
-  #   container_name: mongo-express
-  #   hostname: mongo-express
-  #   restart: unless-stopped
-  #   networks:
-  #     - mongo
-  #   ports:
-  #     - 80:8081
-  #   volumes:
-  #     - /etc/localtime:/etc/localtime:ro
-  #     - /etc/timezone:/etc/timezone:ro
-  #   environment:
-  #     - ME_CONFIG_MONGODB_SERVER=mongodb
-  #     - ME_CONFIG_MONGODB_ADMINUSERNAME=root
-  #     - ME_CONFIG_MONGODB_ADMINPASSWORD=changeme
-  #     - ME_CONFIG_BASICAUTH_USERNAME=root
-  #     - ME_CONFIG_BASICAUTH_PASSWORD=changeme

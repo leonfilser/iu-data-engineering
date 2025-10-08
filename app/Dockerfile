@@ -3,9 +3,8 @@ FROM python:3.13-alpine
 WORKDIR /app
 
 COPY requirements.txt .
-
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY ingest_data.py .
+COPY main.py .
 
-CMD ["python", "ingest_data.py"]
+CMD ["python", "main.py"]

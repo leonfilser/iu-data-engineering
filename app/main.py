@@ -2,52 +2,39 @@
 
 import os
 import pandas as pd
+from pathlib import Path
 from pymongo import MongoClient, ASCENDING, DESCENDING
+from pymongo.collection import Collection
 
 # https://gist.github.com/jxub/f722e0856ed461bf711684b0960c8458
 
 # Constants
-STATIONS_CSV = "/app/dataset/stations.csv"
-MEASUREMENTS_DIR = "/app/dataset/measurements/"
+STATIONS_CSV = Path("/app/dataset/stations.csv")
+MEASUREMENTS_DIR = Path("/app/dataset/measurements/")
 MONGO_URI = "mongodb://root:changeme@mongodb:27017"
 DB_NAME = "air-quality"
 
-# Global MongoDB client and database that gets closed in the finally block
-client = MongoClient(MONGO_URI)
-db = client[DB_NAME]
-
-def mongoimport(csv_path: str, coll: str):
-
-    chunk_iterator = pd.read_csv(csv_path, chunksize=10000)
-
+def mongoimport(filepath: Path, collection: Collection):
+    chunk_iterator = pd.read_csv(filepath, chunksize=10_000)
     for i, df_chunk in enumerate(chunk_iterator):
         payload = df_chunk.to_dict(orient='records')
-        coll.insert_many(payload)
+        collection.insert_many(payload)
 
-# ---
+def main():
+    with MongoClient(MONGO_URI) as client:
+        db = client[DB_NAME]
 
-def load_stations():
-    coll_name = "stations"
-    coll_index = "station_id"
+        # --- Import stations ---
+        stations_coll = db["stations"]
+        stations_coll.create_index([("station_id", ASCENDING)], name="station_id_idx")
+        mongoimport(STATIONS_CSV, stations_coll)
 
-    db[coll_name].create_index([(coll_index, ASCENDING)], name=coll_index)
-    mongoimport(STATIONS_CSV, coll_name)
+        # --- Import measurements ---
+        measurements_coll = db["measurements"]
+        measurements_coll.create_index([("station_id", ASCENDING)], name="station_id_idx")
+        measurement_files = list(MEASUREMENTS_DIR.glob("*.csv"))
+        for filepath in measurement_files:
+            mongoimport(filepath, measurements_coll)
 
-
-# Load and ingest all measurement CSV files in the specified directory using the mongoimport function
-def load_measurements():
-    coll_name = "measurements"
-    coll_index = "station_id"
-
-    db[coll_name].create_index([(coll_index, ASCENDING)], name=coll_index)
-
-    for filename in os.listdir(MEASUREMENTS_DIR):
-        if filename.endswith(".csv"):
-            filepath = os.path.join(MEASUREMENTS_DIR, filename)
-            mongoimport(filepath, "measurements")
-
-try:
-    load_stations()
-    load_measurements()
-finally:
-    client.close()
+if __name__ == "__main__":
+    main()

@@ -6,14 +6,15 @@ from pathlib import Path
 from pymongo import MongoClient, ASCENDING, DESCENDING
 from pymongo.collection import Collection
 
-# https://gist.github.com/jxub/f722e0856ed461bf711684b0960c8458
-
 # MongoDB connection parameters from environment variables
 MONGO_HOST = os.getenv("MONGO_HOST")
 MONGO_USER = os.getenv("MONGO_USER")
 MONGO_PASS = os.getenv("MONGO_PASS")
 MONGO_PORT = os.getenv("MONGO_PORT")
 MONGO_DB = os.getenv("MONGO_DB")
+
+ # Number of records to process in each chunk
+CHUNK_SIZE = os.getenv("CHUNK_SIZE", 5000)
 
 # Dataset paths (inside the Docker container)
 STATIONS_CSV = Path("/app/dataset/stations.csv")
@@ -24,7 +25,7 @@ MONGO_URI = f"mongodb://{MONGO_USER}:{MONGO_PASS}@{MONGO_HOST}:{MONGO_PORT}"
 
 def mongoimport(filepath: Path, collection: Collection):
     print(f"Importing file: {filepath.name}")
-    chunk_iterator = pd.read_csv(filepath, chunksize=10_000)
+    chunk_iterator = pd.read_csv(filepath, chunksize=CHUNK_SIZE)
     for i, df_chunk in enumerate(chunk_iterator):
         payload = df_chunk.to_dict(orient='records')
         collection.insert_many(payload)

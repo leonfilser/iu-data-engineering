@@ -6,6 +6,7 @@ MONGO_USER="root"
 MONGO_PASS="changeme" # Should be changed in production --> use docker secrets or env variables!
 MONGO_PORT="27017"
 MONGO_DB="air-quality"
+CHUNK_SIZE="15000"
 
 # Import script configuration
 MONGO_NETWORK="mongo-net"
@@ -23,6 +24,7 @@ if docker ps --format '{{.Names}}' | grep -qw "${MONGO_HOST}"; then
         -e MONGO_DB="${MONGO_DB}" \
         -e MONGO_USER="${MONGO_USER}" \
         -e MONGO_PASS="${MONGO_PASS}" \
+        -e CHUNK_SIZE="${CHUNK_SIZE}" \
         --network "${MONGO_NETWORK}" \
         "${IMPORTSCRIPT_IMAGE}"
 

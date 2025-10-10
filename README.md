@@ -1,47 +1,76 @@
 # DLBDSEDE02 - Data Engineering Project
 
-This repository contains the project developed for the **Data Engineering** course (DLBDSEDE02) at the **IU International University**.
+This repository contains the code developed for the Data Engineering course (DLBDSEDE02) at the IU International University.
 
-The project demonstrates the ingestion of environmental sensor data (Air Quality in Madrid) into a **MongoDB** database using a **Dockerized data pipeline**.
+The project demonstrates a containerized data ingestion pipeline for environmental sensor data (Air Quality in Madrid). The data is imported into a MongoDB database using a Python based ingestion script packaged in a Docker image to ensure reproducibility and portability.
 
 ---
 
 ## Technologies Used
-- **Python 3.11**
-- **MongoDB**
-- **Docker & Docker Compose**
-- **Git / GitHub**
-- **WSL2 (Windows Subsystem for Linux)**
-- **VS Code**
+- **MongoDB** - NoSQL database for sensor data
+- **Python** - Data ingestion in batches
+- **Docker & Docker Compose** - Containerization
+- **Git / GitHub** - Version control
+- **WSL** - Windows Subsystem for Linux
+
+## Data Source
+https://www.kaggle.com/datasets/decide-soluciones/air-quality-madrid
+- CSV Files that contain air quality data from multiple measurement stations in madrid
+- `stations.csv`
+- Includes O₂, NO₂, CO, SO₂ and other pollutants
 
 ## Usage
 ### Prerequisities:
-This guide is intended to be run on Linux or WSL.
+This project is designed for Linux or WSL environments.
 1. Install Docker and Docker Compose: https://docs.docker.com/engine/install/
 2. Install GIT: https://github.com/git-guides/install-git
 3. Clone this repository: git clone https://github.com/leonfilser/iu-data-engineering.git
 
-## Preparing the image
-1. Add execution permissions to setup.sh:
-2. ./setup.sh
+1. Add execution permissions to `setup.sh`:
+   ```bash
+   chmod +x setup.sh
+   ```
+2. Run the setup script:
+   ```bash
+   ./setup.sh
+   ```
 
 This will:
-1. Start MongoDB within Docker via the docker-compose.yml
-2. Build the Ingestion Image
-3. Start the Ingestion
-4. Remove the Ingestion Container after all Date is imported
+1. Start MongoDB within Docker via `docker-compose.yml`
+2. Build the ingestion image
+3. Start the ingestion process
+4. Remove the ingestion container after data import
 
-## Usage
-1. Start MongoDB via Docker Compose: docker compose up -d
-2. 
+## Manual Usage
+1. Start MongoDB via Docker Compose:
+   ```bash
+   docker compose up -d
+   ```
+2. Run the import container manually (optional customization via environment variables):
+   ```bash
+   docker run --rm -t
+        -e MONGO_HOST="mongodb"
+        -e MONGO_PORT="27017"
+        -e MONGO_DB="air-quality"
+        -e MONGO_USER="root"
+        -e MONGO_PASS="changeme"
+        --network your_docker_network
+        your_import_image
+   ```
 
+# Environment Variables
 
-
-Data Source: https://www.kaggle.com/datasets/decide-soluciones/air-quality-madrid
-- Description what the Dataset contains
-- Includes O2 etc
+| Variable   | Default     | Description                                                |
+|:-----------|:------------|:-----------------------------------------------------------|
+| MONGO_HOST | mongodb     | Hostname or container name of the MongoDB instance.        |
+| MONGO_PORT | 27017       | Port on which MongoDB is accessible.                       |
+| MONGO_DB   | air-quality | Name of the MongoDB database used for data import.         |
+| MONGO_USER | root        | MongoDB username for authentication.                       |
+| MONGO_PASS | changeme    | MongoDB password for authentication.                       |
+| CHUNK_SIZE | 5000        | Number of records to be processed per batch during import. |
 
 # Project Structure
+```
 .
 ├── dataset/
 │   ├── stations.csv
@@ -54,22 +83,4 @@ Data Source: https://www.kaggle.com/datasets/decide-soluciones/air-quality-madri
 ├── setup.sh
 ├── main.py
 └── README.md
-
-# Conclusion
-This project demonstrates a containerized data ingestion pipeline for environmental data.
-It highlights:
-
-Efficient data import into MongoDB
-
-Modular design using Docker Compose
-
-Scalable structure for future data engineering extensions (ETL, visualization, etc.)
-
-# Used Tools and Software
-Tool	Purpose
-VS Code	Code editing and debugging
-WSL2	Linux environment on Windows
-Docker	Containerization and orchestration
-Git	Version control
-Python	Data ingestion and transformation
-MongoDB	NoSQL database for sensor data
+```

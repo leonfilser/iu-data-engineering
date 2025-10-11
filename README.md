@@ -43,22 +43,21 @@ The `import_data.sh` script will:
 - Run the prebuilt import script image [leonfilser/iu-data-engineering-importscript](https://hub.docker.com/r/leonfilser/iu-data-engineering-importscript) while using preconfigured environment variables (see below for a list of env variables)
 - Remove the ingestion container after data import 
 
-**Note:**
-- The dataset is already included in the import script image and doesn't need to be imported separately
+**Note:** The dataset is already included in the import script image and doesn't need to be imported separately
 
 ### Manual Usage
 If you want to run the import manually:
 
 ```bash
 docker run --rm -t \
--e MONGO_HOST="mongodb" \
--e MONGO_USER="root" \
--e MONGO_PASS="changeme" \
--e MONGO_PORT="27017" \
--e MONGO_DB="air-quality" \
--e CHUNK_SIZE="5000" \
---network container:mongodb \
-leonfilser/iu-data-engineering-importscript
+   -e MONGO_HOST="mongodb" \
+   -e MONGO_USER="root" \
+   -e MONGO_PASS="changeme" \
+   -e MONGO_PORT="27017" \
+   -e MONGO_DB="air-quality" \
+   -e CHUNK_SIZE="5000" \
+   --network container:mongodb \
+   leonfilser/iu-data-engineering-importscript
 ```
 
 ### Environment Variables
@@ -85,23 +84,3 @@ leonfilser/iu-data-engineering-importscript
 [Air Quality Madrid Dataset (Kaggle)](https://www.kaggle.com/datasets/decide-soluciones/air-quality-madrid)
 - CSV files containing air quality data from multiple measurement stations in Madrid
 - Includes one `stations.csv` with information about the measurement stations and the actual yearly measurement files that include the actual data (`madrid_2001.csv` … `madrid_2018.csv`)
-
-### Project Structure
-```
-.
-├── app/
-│   ├── dataset/
-│   │   ├── stations.csv
-│   │   └── measurements/
-│   │       ├── madrid_2001.csv
-│   │       ├── madrid_2002.csv
-│   │       ├── ...
-│   │       └── madrid_2018.csv
-│   ├── buildnpublish.sh
-│   ├── Dockerfile
-│   ├── main.py
-│   └── requirements.txt
-├── docker-compose.yml
-├── import_data.sh
-└── README.md
-```

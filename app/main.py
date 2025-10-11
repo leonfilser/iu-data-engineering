@@ -25,6 +25,7 @@ MONGO_URI = f"mongodb://{MONGO_USER}:{MONGO_PASS}@{MONGO_HOST}:{MONGO_PORT}"
 
 def mongoimport(filepath: Path, collection: Collection):
     print(f"Importing file: {filepath.name}")
+    total_records = 0
     chunk_iterator = pd.read_csv(filepath, chunksize=CHUNK_SIZE)
     for i, df_chunk in enumerate(chunk_iterator):
         payload = df_chunk.to_dict(orient='records')

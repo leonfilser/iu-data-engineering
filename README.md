@@ -6,8 +6,6 @@ The aim of this project was to develop a data ingestion pipeline for environment
 This was accomplished by implementing a Python-based ingestion script embedded in a Docker container to ensure reproducibility and portability.  
 As the backend solution, a containerized MongoDB instance was used, since MongoDB offers several advantages such as flexible schema design, efficient handling of semi-structured data, and native support for indexing and aggregation operations.
 
----
-
 ## Usage
 
 ### Prerequisites
@@ -26,8 +24,6 @@ This project is designed for Linux or WSL2 environments.
    chmod +x import_data.sh
    ```
 
----
-
 ### Automated Import
 1. Start the MongoDB container:  
    ```bash
@@ -44,7 +40,6 @@ This project is designed for Linux or WSL2 environments.
 
 > **Note:** The dataset is already included in the import script image.
 
----
 
 ### Manual Usage
 If you want to run the import manually:
@@ -52,8 +47,6 @@ If you want to run the import manually:
 ```bash
 docker run --rm -t     -e MONGO_HOST="mongodb"     -e MONGO_USER="root"     -e MONGO_PASS="changeme"     -e MONGO_PORT="27017"     -e MONGO_DB="air-quality"     --network mongo-net     leonfilser/iu-data-engineering-importscript
 ```
-
----
 
 ### Environment Variables
 
@@ -66,8 +59,6 @@ docker run --rm -t     -e MONGO_HOST="mongodb"     -e MONGO_USER="root"     -e M
 | MONGO_DB   | air-quality | Name of the MongoDB database used for data import.         |
 | CHUNK_SIZE | 5000        | Number of records to be processed per batch during import. |
 
----
-
 ## Additional Information
 
 ### Technologies Used
@@ -77,15 +68,11 @@ docker run --rm -t     -e MONGO_HOST="mongodb"     -e MONGO_USER="root"     -e M
 - **Git / GitHub** — Version control  
 - **WSL2** — Linux environment for Windows
 
----
-
 ### Data Source
 [Air Quality Madrid Dataset (Kaggle)](https://www.kaggle.com/datasets/decide-soluciones/air-quality-madrid)
 - CSV files containing air quality data from multiple measurement stations in Madrid  
 - Includes `stations.csv` and yearly measurement files (`madrid_2001.csv` … `madrid_2018.csv`)  
 - Pollutants include O₂, NO₂, CO, SO₂, and others  
-
----
 
 ### Project Structure
 ```
@@ -101,8 +88,8 @@ docker run --rm -t     -e MONGO_HOST="mongodb"     -e MONGO_USER="root"     -e M
 │   ├── buildnpublish.sh
 │   ├── Dockerfile
 │   ├── main.py
-│   ├── requirements.txt
-│   └── import_data.sh
+│   └── requirements.txt
 ├── docker-compose.yml
+├── import_data.sh
 └── README.md
 ```

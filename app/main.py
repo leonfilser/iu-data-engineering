@@ -7,11 +7,11 @@ from pymongo import MongoClient, ASCENDING, DESCENDING
 from pymongo.collection import Collection
 
 # MongoDB connection parameters from environment variables
-MONGO_HOST = os.getenv("MONGO_HOST")
-MONGO_USER = os.getenv("MONGO_USER")
-MONGO_PASS = os.getenv("MONGO_PASS")
-MONGO_PORT = os.getenv("MONGO_PORT")
-MONGO_DB = os.getenv("MONGO_DB")
+MONGO_HOST = os.getenv("MONGO_HOST", "mongodb")
+MONGO_USER = os.getenv("MONGO_USER", "root")
+MONGO_PASS = os.getenv("MONGO_PASS", "changeme")
+MONGO_PORT = os.getenv("MONGO_PORT", "27017")
+MONGO_DB = os.getenv("MONGO_DB", "air-quality")
 
  # Number of records to process in each chunk
 CHUNK_SIZE = os.getenv("CHUNK_SIZE", 5000)

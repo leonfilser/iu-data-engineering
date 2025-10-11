@@ -1,86 +1,108 @@
 # DLBDSEDE02 - Data Engineering Project
 
-This repository contains the code developed for the Data Engineering course (DLBDSEDE02) at the IU International University.
+This repository contains the project developed as part of the Data Engineering course (DLBDSEDE02) at the IU International University.
 
-The project demonstrates a containerized data ingestion pipeline for environmental sensor data (Air Quality in Madrid). The data is imported into a MongoDB database using a Python based ingestion script packaged in a Docker image to ensure reproducibility and portability.
+The aim of this project was to develop a data ingestion pipeline for environmental sensor data.  
+This was accomplished by implementing a Python-based ingestion script embedded in a Docker container to ensure reproducibility and portability.  
+As the backend solution, a containerized MongoDB instance was used, since MongoDB offers several advantages such as flexible schema design, efficient handling of semi-structured data, and native support for indexing and aggregation operations.
 
 ---
 
-## Technologies Used
-- **MongoDB** - NoSQL database for sensor data
-- **Python** - Data ingestion in batches
-- **Docker & Docker Compose** - Containerization
-- **Git / GitHub** - Version control
-- **WSL** - Windows Subsystem for Linux
-
-## Data Source
-https://www.kaggle.com/datasets/decide-soluciones/air-quality-madrid
-- CSV Files that contain air quality data from multiple measurement stations in madrid
-- `stations.csv`
-- Includes O₂, NO₂, CO, SO₂ and other pollutants
-
 ## Usage
-### Prerequisities:
-This project is designed for Linux or WSL environments.
-1. Install Docker and Docker Compose: https://docs.docker.com/engine/install/
-2. Install GIT: https://github.com/git-guides/install-git
-3. Clone this repository: git clone https://github.com/leonfilser/iu-data-engineering.git
 
-1. Add execution permissions to `setup.sh`:
+### Prerequisites
+This project is designed for Linux or WSL2 environments.
+
+1. Install Docker and Docker Compose:  
+   https://docs.docker.com/engine/install/  
+2. Install Git:  
+   https://github.com/git-guides/install-git  
+3. Clone this repository:  
    ```bash
-   chmod +x setup.sh
+   git clone https://github.com/leonfilser/iu-data-engineering.git
    ```
-2. Run the setup script:
+4. Add execution permission to `import_data.sh`:  
    ```bash
-   ./setup.sh
+   chmod +x import_data.sh
    ```
 
-This will:
-1. Start MongoDB within Docker via `docker-compose.yml`
-2. Build the ingestion image
-3. Start the ingestion process
-4. Remove the ingestion container after data import
+---
 
-## Manual Usage
-1. Start MongoDB via Docker Compose:
+### Automated Import
+1. Start the MongoDB container:  
    ```bash
    docker compose up -d
    ```
-2. Run the import container manually (optional customization via environment variables):
+2. Start the ingestion pipeline:  
    ```bash
-   docker run --rm -t
-        -e MONGO_HOST="mongodb"
-        -e MONGO_PORT="27017"
-        -e MONGO_DB="air-quality"
-        -e MONGO_USER="root"
-        -e MONGO_PASS="changeme"
-        --network your_docker_network
-        your_import_image
+   ./import_data.sh
    ```
+3. Verify that the MongoDB container is running before continuing.  
+4. Run the prebuilt import script image:  
+   [leonfilser/iu-data-engineering-importscript](https://hub.docker.com/r/leonfilser/iu-data-engineering-importscript)  
+5. After data import, the ingestion container is automatically removed.  
 
-# Environment Variables
+> **Note:** The dataset is already included in the import script image.
+
+---
+
+### Manual Usage
+If you want to run the import manually:
+
+```bash
+docker run --rm -t     -e MONGO_HOST="mongodb"     -e MONGO_USER="root"     -e MONGO_PASS="changeme"     -e MONGO_PORT="27017"     -e MONGO_DB="air-quality"     --network mongo-net     leonfilser/iu-data-engineering-importscript
+```
+
+---
+
+### Environment Variables
 
 | Variable   | Default     | Description                                                |
 |:-----------|:------------|:-----------------------------------------------------------|
 | MONGO_HOST | mongodb     | Hostname or container name of the MongoDB instance.        |
-| MONGO_PORT | 27017       | Port on which MongoDB is accessible.                       |
-| MONGO_DB   | air-quality | Name of the MongoDB database used for data import.         |
 | MONGO_USER | root        | MongoDB username for authentication.                       |
 | MONGO_PASS | changeme    | MongoDB password for authentication.                       |
+| MONGO_PORT | 27017       | Port on which MongoDB is accessible.                       |
+| MONGO_DB   | air-quality | Name of the MongoDB database used for data import.         |
 | CHUNK_SIZE | 5000        | Number of records to be processed per batch during import. |
 
-# Project Structure
+---
+
+## Additional Information
+
+### Technologies Used
+- **MongoDB** — NoSQL database for sensor data  
+- **Python** — Batch-based data ingestion  
+- **Docker & Docker Compose** — Containerization and orchestration  
+- **Git / GitHub** — Version control  
+- **WSL2** — Linux environment for Windows
+
+---
+
+### Data Source
+[Air Quality Madrid Dataset (Kaggle)](https://www.kaggle.com/datasets/decide-soluciones/air-quality-madrid)
+- CSV files containing air quality data from multiple measurement stations in Madrid  
+- Includes `stations.csv` and yearly measurement files (`madrid_2001.csv` … `madrid_2018.csv`)  
+- Pollutants include O₂, NO₂, CO, SO₂, and others  
+
+---
+
+### Project Structure
 ```
 .
-├── dataset/
-│   ├── stations.csv
-│   └── measurements/
-│       ├── 2017.csv
-│       ├── 2018.csv
-│       └── ...
+├── app/
+│   ├── dataset/
+│   │   ├── stations.csv
+│   │   └── measurements/
+│   │       ├── madrid_2001.csv
+│   │       ├── madrid_2002.csv
+│   │       ├── ...
+│   │       └── madrid_2018.csv
+│   ├── buildnpublish.sh
+│   ├── Dockerfile
+│   ├── main.py
+│   ├── requirements.txt
+│   └── import_data.sh
 ├── docker-compose.yml
-├── Dockerfile
-├── setup.sh
-├── main.py
 └── README.md
 ```

@@ -14,7 +14,7 @@ MONGO_PORT = os.getenv("MONGO_PORT", "27017")
 MONGO_DB = os.getenv("MONGO_DB", "air-quality")
 
  # Number of records to process in each chunk
-CHUNK_SIZE = os.getenv("CHUNK_SIZE", 5000)
+CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", 5000))
 
 # Dataset paths (inside the Docker container)
 STATIONS_CSV = Path("/app/dataset/stations.csv")

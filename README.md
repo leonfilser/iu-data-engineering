@@ -45,7 +45,7 @@ This project is designed for Linux or WSL2 environments.
 If you want to run the import manually:
 
 ```bash
-docker run --rm -t     -e MONGO_HOST="mongodb"     -e MONGO_USER="root"     -e MONGO_PASS="changeme"     -e MONGO_PORT="27017"     -e MONGO_DB="air-quality"     --network mongo-net     leonfilser/iu-data-engineering-importscript
+docker run --rm -t     -e MONGO_HOST="mongodb"     -e MONGO_USER="root"     -e MONGO_PASS="changeme"     -e MONGO_PORT="27017"     -e MONGO_DB="air-quality"     --network container:mongodb     leonfilser/iu-data-engineering-importscript
 ```
 
 ### Environment Variables

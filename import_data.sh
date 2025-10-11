@@ -1,15 +1,15 @@
 #!/bin/bash
+set -e
 
 # MongoDB container configuration (environment variables)
 MONGO_HOST="mongodb"
 MONGO_USER="root"
-MONGO_PASS="changeme" # Should be changed in production --> use docker secrets or env variables!
+MONGO_PASS="changeme" # Should be changed in production --> use docker secrets or .env file!
 MONGO_PORT="27017"
 MONGO_DB="air-quality"
-CHUNK_SIZE="15000"
+CHUNK_SIZE="5000"
 
 # Import script configuration
-MONGO_NETWORK="mongo-net"
 IMPORTSCRIPT_IMAGE="leonfilser/iu-data-engineering-importscript:latest"
 
 echo "Checking if MongoDB container '${MONGO_HOST}' is running..."
@@ -25,7 +25,7 @@ if docker ps --format '{{.Names}}' | grep -qw "${MONGO_HOST}"; then
         -e MONGO_USER="${MONGO_USER}" \
         -e MONGO_PASS="${MONGO_PASS}" \
         -e CHUNK_SIZE="${CHUNK_SIZE}" \
-        --network "${MONGO_NETWORK}" \
+        --network container:${MONGO_HOST} \
         "${IMPORTSCRIPT_IMAGE}"
 
     import_exit_code=$? # Capture the exit code of the import script

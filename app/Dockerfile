@@ -13,7 +13,6 @@ COPY requirements.txt .
 # Install dependencies listed in requirements.txt without using cache to reduce image size
 RUN pip install --no-cache-dir -r requirements.txt
 
-
 # Copy the main application script into the working directory
 COPY main.py .
 

@@ -8,6 +8,7 @@ MONGO_PASS="changeme" # Should be changed in production --> use docker secrets o
 MONGO_PORT="27017"
 MONGO_DB="air-quality"
 CHUNK_SIZE="5000"
+RESET_DB="true" # Set to "true" to drop existing database before import (for testing purposes)
 
 # Import script configuration
 IMPORTSCRIPT_IMAGE="leonfilser/iu-data-engineering-importscript:latest"
@@ -25,6 +26,7 @@ if docker ps --format '{{.Names}}' | grep -qw "${MONGO_HOST}"; then
         -e MONGO_USER="${MONGO_USER}" \
         -e MONGO_PASS="${MONGO_PASS}" \
         -e CHUNK_SIZE="${CHUNK_SIZE}" \
+        -e RESET_DB="${RESET_DB}" \
         --network container:${MONGO_HOST} \
         "${IMPORTSCRIPT_IMAGE}"
 
